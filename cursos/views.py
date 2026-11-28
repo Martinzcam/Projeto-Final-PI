@@ -272,7 +272,7 @@ def criar_curso(request):
 
     if request.method == 'POST':
 
-        form = CursoForm(request.POST)
+        form = CursoForm(request.POST, request.FILES)
 
         if form.is_valid():
             form.save()
@@ -294,7 +294,11 @@ def editar_curso(request, curso_id):
 
     if request.method == 'POST':
 
-        form = CursoForm(request.POST, instance=curso)
+        form = CursoForm(
+            request.POST,
+            request.FILES,
+            instance=curso
+        )
 
         if form.is_valid():
             form.save()
