@@ -6,6 +6,14 @@
 
 <div class="course-details">
 
+    {% if curso.capa %}
+
+        <img src="{{ curso.capa.url }}"
+            alt="{{ curso.titulo }}"
+            class="curso-capa-detalhes">
+
+    {% endif %}
+
     <div class="page-heading">
 
         <h2>{{ curso.titulo }}</h2>

@@ -33,6 +33,20 @@
 
         <div class="course-card">
 
+            {% if curso.capa %}
+
+                <img src="{{ curso.capa.url }}"
+                    alt="{{ curso.titulo }}"
+                    class="curso-capa">
+
+            {% else %}
+
+                <div class="curso-sem-capa">
+                    Curso sem capa
+                </div>
+
+            {% endif %}
+
             <h3>{{ curso.titulo }}</h3>
 
             <p>

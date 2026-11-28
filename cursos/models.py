@@ -7,6 +7,7 @@ class Curso(models.Model):
     descricao = models.TextField()
     data_criacao = models.DateTimeField(auto_now_add=True)
     publicado = models.BooleanField(default=False)
+    capa = models.ImageField(upload_to='capas/', blank=True)
 
     def __str__(self):
         return self.titulo

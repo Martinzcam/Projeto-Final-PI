@@ -6,7 +6,7 @@ class CursoForm(forms.ModelForm):
 
     class Meta:
         model = Curso
-        fields = ['titulo', 'descricao', 'publicado']
+        fields = ['titulo', 'descricao', 'publicado', 'capa']
 
 class ModuloForm(forms.ModelForm):
 
