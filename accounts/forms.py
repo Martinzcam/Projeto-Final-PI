@@ -22,6 +22,17 @@ class CadastroForm(UserCreationForm):
             'password2'
         ]
 
+    def clean_username(self):
+
+        username = self.cleaned_data.get('username')
+
+        if User.objects.filter(username__iexact=username).exists():
+            raise forms.ValidationError(
+                'Este nome de usuário já está cadastrado.'
+            )
+
+        return username
+
     def clean_email(self):
 
         email = self.cleaned_data.get('email')
