@@ -13,12 +13,21 @@ def home(request):
 
 
 def catalogo(request):
+
+    busca = request.GET.get('busca', '').strip()
+
     cursos = Curso.objects.filter(publicado=True)
+
+    if busca:
+        cursos = cursos.filter(titulo__icontains=busca)
 
     return render(
         request,
         'cursos/catalogo.html',
-        {'cursos': cursos}
+        {
+            'cursos': cursos,
+            'busca': busca
+        }
     )
 
 

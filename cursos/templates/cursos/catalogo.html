@@ -14,6 +14,18 @@
 
 </div>
 
+<form method="get" class="form-pesquisa">
+
+    <input type="text"
+           name="busca"
+           value="{{ busca }}"
+           placeholder="Pesquisar cursos...">
+
+    <button type="submit" class="button button-primary">
+        Pesquisar
+    </button>
+
+</form>
 
 <div class="course-grid">
 
@@ -44,12 +56,19 @@
 
         <div class="empty-state">
 
-            <h3>Nenhum curso disponível</h3>
+            {% if busca %}
 
-            <p>
-                Não existem cursos publicados no momento.
-                Volte em breve para conferir as novidades!
-            </p>
+                <h3>Nenhum curso encontrado</h3>
+
+                <p>Não encontramos cursos para "{{ busca }}".</p>
+
+            {% else %}
+
+                <h3>Nenhum curso disponível</h3>
+
+                <p>Não existem cursos publicados no momento.</p>
+
+            {% endif %}
 
         </div>
 
