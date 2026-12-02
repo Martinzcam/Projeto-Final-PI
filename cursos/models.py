@@ -39,12 +39,10 @@ class Inscricao(models.Model):
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE
     )
-
     curso = models.ForeignKey(
         Curso,
         on_delete=models.CASCADE
     )
-
     data_inscricao = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -57,3 +55,26 @@ class Inscricao(models.Model):
 
     def __str__(self):
         return f'{self.usuario.username} - {self.curso.titulo}'
+
+
+class AulaConcluida(models.Model):
+    usuario = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE
+    )
+    aula = models.ForeignKey(
+        Aula,
+        on_delete=models.CASCADE
+    )
+    data_conclusao = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['usuario', 'aula'],
+                name='aula_concluida_unica_por_usuario'
+            )
+        ]
+
+    def __str__(self):
+        return f'{self.usuario.username} - {self.aula.titulo}'
