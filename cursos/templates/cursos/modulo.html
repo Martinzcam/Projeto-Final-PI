@@ -3,105 +3,52 @@
 {% block title %}{{ modulo.titulo }} | Estude Mais{% endblock %}
 
 {% block content %}
-
 <div class="page-heading">
-
     <p class="page-description">
-        <a href="{% url 'area_aprendizagem' curso.id %}">
-            {{ curso.titulo }}
-        </a>
+        <a href="{% url 'area_aprendizagem' curso.id %}">{{ curso.titulo }}</a>
         / {{ modulo.titulo }}
     </p>
-
-    <h2>
-        Módulo {{ modulo.ordem }} -
-        {{ modulo.titulo }}
-    </h2>
-
-    <p class="page-description">
-        {{ modulo.descricao }}
-    </p>
-
+    <h2>Módulo {{ modulo.ordem }} - {{ modulo.titulo }}</h2>
+    <p class="page-description">{{ modulo.descricao }}</p>
 </div>
-
 
 <div class="content-panel">
-
     <h3>Aulas deste módulo</h3>
-
     <div class="lesson-list">
-
         {% for aula in aulas %}
-
             <div class="lesson-item">
-
-                <a href="{% url 'detalhe_aula' aula.id %}"
-                   class="lesson-link">
-
-                    <span>
-                        Aula {{ aula.ordem }} -
-                        {{ aula.titulo }}
-                    </span>
-
-                    <span>→</span>
-
+                <a href="{% url 'detalhe_aula' aula.id %}" class="lesson-link">
+                    <span>Aula {{ aula.ordem }} - {{ aula.titulo }}</span>
+                    {% if aula.id in aulas_concluidas %}
+                        <span style="color: green;">✓ Concluída</span>
+                    {% else %}
+                        <span>→</span>
+                    {% endif %}
                 </a>
-
             </div>
-
         {% empty %}
-
             <div class="empty-state">
-
-                <p>
-                    Este módulo ainda não possui aulas cadastradas.
-                </p>
-
+                <p>Este módulo ainda não possui aulas cadastradas.</p>
             </div>
-
         {% endfor %}
-
     </div>
-
 </div>
-
 
 <h3>Navegação entre módulos</h3>
-
 <div class="page-actions">
-
     {% if modulo_anterior %}
-
         <a href="{% url 'detalhe_modulo' modulo_anterior.id %}"
-           class="button button-secondary">
-
-            ← Módulo anterior
-
-        </a>
-
+           class="button button-secondary">← Módulo anterior</a>
     {% endif %}
-
-
     {% if proximo_modulo %}
-
         <a href="{% url 'detalhe_modulo' proximo_modulo.id %}"
-           class="button button-primary">
-
-            Próximo módulo →
-
-        </a>
-
+           class="button button-primary">Próximo módulo →</a>
     {% endif %}
-
 </div>
 
-
 <div class="page-actions">
-
     <a href="{% url 'area_aprendizagem' curso.id %}">
         Voltar para os módulos do curso
     </a>
-
 </div>
-
 {% endblock %}
