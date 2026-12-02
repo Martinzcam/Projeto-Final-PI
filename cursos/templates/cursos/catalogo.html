@@ -1,18 +1,7 @@
 {% extends 'base.html' %}
 
-{% block title %}Catálogo de cursos | Estude Mais
-{% if pagina.has_other_pages %}
-    <div class="page-actions" style="justify-content: center;">
-        {% if pagina.has_previous %}
-            <a class="button button-secondary" href="?busca={{ busca|urlencode }}&pagina={{ pagina.previous_page_number }}">← Anterior</a>
-        {% endif %}
-        <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
-        {% if pagina.has_next %}
-            <a class="button button-primary" href="?busca={{ busca|urlencode }}&pagina={{ pagina.next_page_number }}">Próxima →</a>
-        {% endif %}
-    </div>
-{% endif %}
-{% endblock %}
+{% block title %}Catálogo de cursos | Estude Mais{% endblock %}
+
 
 {% block content %}
 
@@ -102,4 +91,15 @@
 
 </div>
 
+{% if pagina.has_other_pages %}
+    <div class="page-actions" style="justify-content: center;">
+        {% if pagina.has_previous %}
+            <a class="button button-secondary" href="?busca={{ busca|urlencode }}&pagina={{ pagina.previous_page_number }}">← Anterior</a>
+        {% endif %}
+        <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+        {% if pagina.has_next %}
+            <a class="button button-primary" href="?busca={{ busca|urlencode }}&pagina={{ pagina.next_page_number }}">Próxima →</a>
+        {% endif %}
+    </div>
+{% endif %}
 {% endblock %}
