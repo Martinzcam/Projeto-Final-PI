@@ -3,91 +3,76 @@
 {% block title %}Catálogo de cursos | Estude Mais{% endblock %}
 
 {% block content %}
-
 <div class="page-heading">
-
     <h2>Catálogo de cursos</h2>
-
     <p class="page-description">
         Confira os cursos disponíveis e escolha o que deseja aprender.
     </p>
-
 </div>
 
 <form method="get" class="form-pesquisa">
-
     <input type="text"
            name="busca"
            value="{{ busca }}"
            placeholder="Pesquisar cursos...">
-
     <button type="submit" class="button button-primary">
         Pesquisar
     </button>
-
 </form>
 
 <div class="course-grid">
-
     {% for curso in cursos %}
-
         <div class="course-card">
-
             {% if curso.capa %}
-
                 <img src="{{ curso.capa.url }}"
-                    alt="{{ curso.titulo }}"
-                    class="curso-capa">
-
+                     alt="{{ curso.titulo }}"
+                     class="curso-capa">
             {% else %}
-
-                <div class="curso-sem-capa">
-                    Curso sem capa
-                </div>
-
+                <div class="curso-sem-capa">Curso sem capa</div>
             {% endif %}
 
             <h3>{{ curso.titulo }}</h3>
-
-            <p>
-                {{ curso.descricao|truncatewords:25 }}
-            </p>
+            <p>{{ curso.descricao|truncatewords:25 }}</p>
 
             <div class="page-actions">
-
                 <a href="{% url 'detalhes' curso.id %}"
                    class="button button-primary">
-
                     Ver detalhes
-
                 </a>
-
             </div>
-
         </div>
-
     {% empty %}
-
         <div class="empty-state">
-
             {% if busca %}
-
                 <h3>Nenhum curso encontrado</h3>
-
                 <p>Não encontramos cursos para "{{ busca }}".</p>
-
             {% else %}
-
                 <h3>Nenhum curso disponível</h3>
-
                 <p>Não existem cursos publicados no momento.</p>
-
             {% endif %}
-
         </div>
-
     {% endfor %}
-
 </div>
 
+{% if pagina.has_other_pages %}
+    <div class="page-actions" style="justify-content: center;">
+        {% if pagina.has_previous %}
+            <a class="button button-secondary"
+               href="?busca={{ busca|urlencode }}&pagina={{ pagina.previous_page_number }}">
+                ← Anterior
+            </a>
+        {% endif %}
+
+        <span>
+            Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}
+        </span>
+
+        {% if pagina.has_next %}
+            <a class="button button-primary"
+               href="?busca={{ busca|urlencode }}&pagina={{ pagina.next_page_number }}">
+                Próxima →
+            </a>
+        {% endif %}
+    </div>
+{% endif %}
 {% endblock %}
