@@ -43,7 +43,7 @@
                         {{ aula.titulo }}
                     </span>
 
-                    <span>→</span>
+                    {% if aula.id in aulas_concluidas %}<span>✓ Concluída</span>{% else %}<span>→</span>{% endif %}
 
                 </a>
 

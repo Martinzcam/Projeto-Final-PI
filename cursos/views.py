@@ -7,7 +7,7 @@ from django.contrib import messages
 from django.db.models import Prefetch
 from .forms import CursoForm, ModuloForm, AulaForm
 from accounts.decorators import admin_required
-from .models import Curso, Modulo, Aula, Inscricao
+from .models import Curso, Modulo, Aula, Inscricao, AulaConcluida
 
 
 def _video_embed_url(url):
@@ -164,12 +164,18 @@ def area_aprendizagem(request, curso_id):
         )
     )
 
+    aulas_concluidas = set(AulaConcluida.objects.filter(
+        usuario=request.user,
+        aula__modulo__curso=curso
+    ).values_list('aula_id', flat=True))
+
     return render(
         request,
         'cursos/area_aprendizagem.html',
         {
             'curso': curso,
-            'modulos': modulos
+            'modulos': modulos,
+            'aulas_concluidas': aulas_concluidas
         }
     )
 
@@ -217,6 +223,11 @@ def detalhe_modulo(request, modulo_id):
         else None
     )
 
+    aulas_concluidas = set(AulaConcluida.objects.filter(
+        usuario=request.user,
+        aula__modulo=modulo
+    ).values_list('aula_id', flat=True))
+
     return render(
         request,
         'cursos/modulo.html',
@@ -225,7 +236,8 @@ def detalhe_modulo(request, modulo_id):
             'modulo': modulo,
             'aulas': aulas,
             'modulo_anterior': modulo_anterior,
-            'proximo_modulo': proximo_modulo
+            'proximo_modulo': proximo_modulo,
+            'aulas_concluidas': aulas_concluidas
         }
     )
 
@@ -279,10 +291,15 @@ def detalhe_aula(request, aula_id):
         else None
     )
 
+    aula_concluida = AulaConcluida.objects.filter(
+        usuario=request.user, aula=aula
+    ).exists()
+
     return render(
         request,
         'cursos/aula.html',
         {
+            'aula_concluida': aula_concluida,
             'aula': aula,
             'curso': curso,
             'modulo': aula.modulo,
@@ -291,6 +308,30 @@ def detalhe_aula(request, aula_id):
             'video_embed_url': _video_embed_url(aula.video_url) if aula.video_url else None
         }
     )
+
+
+@login_required
+@require_POST
+def alternar_aula_concluida(request, aula_id):
+    aula = get_object_or_404(
+        Aula.objects.select_related('modulo__curso'),
+        id=aula_id,
+        modulo__curso__publicado=True
+    )
+    curso = aula.modulo.curso
+
+    if not _usuario_inscrito_no_curso(request.user, curso):
+        messages.error(request, 'Você precisa estar inscrito neste curso para concluir aulas.')
+        return redirect('detalhes', curso_id=curso.id)
+
+    registro, criada = AulaConcluida.objects.get_or_create(
+        usuario=request.user, aula=aula
+    )
+    if not criada:
+        registro.delete()
+
+    return redirect('detalhe_aula', aula_id=aula.id)
+
 
 @admin_required
 def gerenciar_cursos(request):

@@ -53,6 +53,12 @@ urlpatterns = [
     ),
 
     path(
+        'aula/<int:aula_id>/alternar-conclusao/',
+        views.alternar_aula_concluida,
+        name='alternar_aula_concluida'
+    ),
+
+    path(
         'gerenciar/',
         views.gerenciar_cursos,
         name='gerenciar_cursos'
