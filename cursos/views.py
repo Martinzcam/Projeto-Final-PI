@@ -1,6 +1,7 @@
 from urllib.parse import urlparse, parse_qs
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
+from django.core.paginator import Paginator
 from django.views.decorators.http import require_POST
 from django.contrib import messages
 from django.db.models import Prefetch
@@ -51,11 +52,15 @@ def catalogo(request):
     if busca:
         cursos = cursos.filter(titulo__icontains=busca)
 
+    paginator = Paginator(cursos, 6)
+    pagina = paginator.get_page(request.GET.get('pagina'))
+
     return render(
         request,
         'cursos/catalogo.html',
         {
-            'cursos': cursos,
+            'cursos': pagina,
+            'pagina': pagina,
             'busca': busca
         }
     )
