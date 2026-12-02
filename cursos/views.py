@@ -1,3 +1,4 @@
+from urllib.parse import urlparse, parse_qs
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
@@ -6,6 +7,35 @@ from django.db.models import Prefetch
 from .forms import CursoForm, ModuloForm, AulaForm
 from accounts.decorators import admin_required
 from .models import Curso, Modulo, Aula, Inscricao
+
+
+def _video_embed_url(url):
+    """Converte links do YouTube e Vimeo para URLs de incorporação."""
+    dados = urlparse(url)
+    dominio = dados.netloc.lower().replace('www.', '')
+    partes = dados.path.strip('/').split('/')
+
+    if dominio == 'youtu.be':
+        video_id = partes[0] if partes else ''
+        if video_id:
+            return f'https://www.youtube-nocookie.com/embed/{video_id}'
+
+    if dominio in ('youtube.com', 'm.youtube.com', 'youtube-nocookie.com'):
+        if dados.path == '/watch':
+            video_id = parse_qs(dados.query).get('v', [''])[0]
+        elif len(partes) >= 2 and partes[0] in ('embed', 'shorts', 'live'):
+            video_id = partes[1]
+        else:
+            video_id = ''
+        if video_id:
+            return f'https://www.youtube-nocookie.com/embed/{video_id}'
+
+    if dominio in ('vimeo.com', 'player.vimeo.com'):
+        video_id = partes[-1] if partes else ''
+        if video_id.isdigit():
+            return f'https://player.vimeo.com/video/{video_id}'
+
+    return None
 
 
 def home(request):
@@ -252,7 +282,8 @@ def detalhe_aula(request, aula_id):
             'curso': curso,
             'modulo': aula.modulo,
             'aula_anterior': aula_anterior,
-            'proxima_aula': proxima_aula
+            'proxima_aula': proxima_aula,
+            'video_embed_url': _video_embed_url(aula.video_url) if aula.video_url else None
         }
     )
 
