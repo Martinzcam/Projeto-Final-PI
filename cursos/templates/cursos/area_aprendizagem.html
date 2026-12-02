@@ -3,104 +3,50 @@
 {% block title %}Aprender | {{ curso.titulo }}{% endblock %}
 
 {% block content %}
-
 <div class="page-heading">
-
     <h2>{{ curso.titulo }}</h2>
-
-    <p class="page-description">
-        {{ curso.descricao }}
-    </p>
-
+    <p class="page-description">{{ curso.descricao }}</p>
 </div>
-
 
 <h3>Conteúdo do curso</h3>
-
 <div class="module-list">
-
     {% for modulo in modulos %}
-
         <div class="module-card">
-
             <div class="module-heading">
-
-                <h3>
-                    Módulo {{ modulo.ordem }} -
-                    {{ modulo.titulo }}
-                </h3>
-
+                <h3>Módulo {{ modulo.ordem }} - {{ modulo.titulo }}</h3>
                 <a href="{% url 'detalhe_modulo' modulo.id %}"
-                   class="button button-primary">
-
-                    Abrir módulo
-
-                </a>
-
+                   class="button button-primary">Abrir módulo</a>
             </div>
 
-            <p>
-                {{ modulo.descricao }}
-            </p>
-
+            <p>{{ modulo.descricao }}</p>
             <div class="lesson-list">
-
                 {% for aula in modulo.aula_set.all %}
-
                     <div class="lesson-item">
-
-                        <a href="{% url 'detalhe_aula' aula.id %}"
-                           class="lesson-link">
-
-                            <span>
-                                Aula {{ aula.ordem }} -
-                                {{ aula.titulo }}
-                            </span>
-
-                            <span>→</span>
-
+                        <a href="{% url 'detalhe_aula' aula.id %}" class="lesson-link">
+                            <span>Aula {{ aula.ordem }} - {{ aula.titulo }}</span>
+                            {% if aula.id in aulas_concluidas %}
+                                <span style="color: green;">✓ Concluída</span>
+                            {% else %}
+                                <span>→</span>
+                            {% endif %}
                         </a>
-
                     </div>
-
                 {% empty %}
-
-                    <p>
-                        Este módulo ainda não possui aulas.
-                    </p>
-
+                    <p>Este módulo ainda não possui aulas.</p>
                 {% endfor %}
-
             </div>
-
         </div>
-
     {% empty %}
-
         <div class="empty-state">
-
             <h3>Nenhum módulo cadastrado</h3>
-
-            <p>
-                Este curso ainda não possui conteúdo disponível.
-            </p>
-
+            <p>Este curso ainda não possui conteúdo disponível.</p>
         </div>
-
     {% endfor %}
-
 </div>
-
 
 <div class="page-actions">
-
-    <a href="{% url 'meus_cursos' %}"
-       class="button button-secondary">
-
+    <a href="{% url 'meus_cursos' %}" class="button button-secondary">
         Voltar para meus cursos
-
     </a>
-
 </div>
-
 {% endblock %}
