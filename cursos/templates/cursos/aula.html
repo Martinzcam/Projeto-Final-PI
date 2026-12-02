@@ -3,103 +3,82 @@
 {% block title %}{{ aula.titulo }} | Estude Mais{% endblock %}
 
 {% block content %}
-
 <div class="page-heading">
-
     <p class="page-description">
-
-        <a href="{% url 'area_aprendizagem' curso.id %}">
-            {{ curso.titulo }}
-        </a>
-
+        <a href="{% url 'area_aprendizagem' curso.id %}">{{ curso.titulo }}</a>
         /
-
-        <a href="{% url 'detalhe_modulo' modulo.id %}">
-            {{ modulo.titulo }}
-        </a>
-
+        <a href="{% url 'detalhe_modulo' modulo.id %}">{{ modulo.titulo }}</a>
     </p>
-
     <h2>{{ aula.titulo }}</h2>
-
-    <p class="page-description">
-        Módulo: {{ modulo.titulo }}
-    </p>
-
+    <p class="page-description">Módulo: {{ modulo.titulo }}</p>
 </div>
-
 
 <div class="lesson-content">
-
     <h3>Conteúdo da aula</h3>
-
     {{ aula.conteudo|linebreaks }}
-
 </div>
-
 
 {% if aula.video_url %}
-
     <div class="video-section">
-
         <h3>Vídeo da aula</h3>
 
-        <p>
-            Assista ao vídeo complementar desta aula.
-        </p>
-
-        <a href="{{ aula.video_url }}"
-           target="_blank"
-           rel="noopener noreferrer"
-           class="button button-primary">
-
-            Assistir vídeo da aula
-
-        </a>
-
+        {% if video_embed_url %}
+            <iframe
+                src="{{ video_embed_url }}"
+                title="Vídeo: {{ aula.titulo }}"
+                style="width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 12px;"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen>
+            </iframe>
+        {% else %}
+            <p>Este link não pode ser reproduzido diretamente na plataforma.</p>
+            <a href="{{ aula.video_url }}"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="button button-primary">
+                Abrir vídeo em outra página
+            </a>
+        {% endif %}
     </div>
-
 {% endif %}
 
+<div class="content-panel">
+    <h3>Progresso da aula</h3>
 
-<h3>Navegação entre aulas</h3>
-
-<div class="lesson-navigation">
-
-    {% if aula_anterior %}
-
-        <a href="{% url 'detalhe_aula' aula_anterior.id %}"
-           class="button button-secondary">
-
-            ← Aula anterior
-
-        </a>
-
+    {% if aula_concluida %}
+        <p style="color: green;"><strong>✓ Você já concluiu esta aula.</strong></p>
+        <form method="post" action="{% url 'alternar_aula_concluida' aula.id %}">
+            {% csrf_token %}
+            <button type="submit" class="button button-secondary">
+                Desmarcar como concluída
+            </button>
+        </form>
     {% else %}
-
-        <span></span>
-
+        <p>Quando terminar o conteúdo, marque esta aula como concluída.</p>
+        <form method="post" action="{% url 'alternar_aula_concluida' aula.id %}">
+            {% csrf_token %}
+            <button type="submit" class="button button-primary">
+                Marcar como concluída
+            </button>
+        </form>
     {% endif %}
-
-
-    {% if proxima_aula %}
-
-        <a href="{% url 'detalhe_aula' proxima_aula.id %}"
-           class="button button-primary">
-
-            Próxima aula →
-
-        </a>
-
-    {% endif %}
-
 </div>
 
+<h3>Navegação entre aulas</h3>
+<div class="lesson-navigation">
+    {% if aula_anterior %}
+        <a href="{% url 'detalhe_aula' aula_anterior.id %}"
+           class="button button-secondary">← Aula anterior</a>
+    {% else %}
+        <span></span>
+    {% endif %}
+
+    {% if proxima_aula %}
+        <a href="{% url 'detalhe_aula' proxima_aula.id %}"
+           class="button button-primary">Próxima aula →</a>
+    {% endif %}
+</div>
 
 <hr>
-
-<a href="{% url 'area_aprendizagem' curso.id %}">
-    Voltar para os módulos
-</a>
-
+<a href="{% url 'area_aprendizagem' curso.id %}">Voltar para os módulos</a>
 {% endblock %}
