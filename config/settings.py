@@ -136,4 +136,4 @@ LOGOUT_REDIRECT_URL = '/accounts/'
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
-SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
+SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin" # Libera a reprodução dos vídeos
