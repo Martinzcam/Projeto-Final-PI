@@ -135,3 +135,5 @@ LOGOUT_REDIRECT_URL = '/accounts/'
 # PILLOW
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
+SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
