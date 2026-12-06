@@ -132,15 +132,20 @@ def inscrever(request, curso_id):
 
 @login_required
 def meus_cursos(request):
+    busca = request.GET.get('busca', '').strip()
     inscricoes = Inscricao.objects.filter(
         usuario=request.user
     ).select_related('curso').order_by('-data_inscricao', '-id')
+
+    if busca:
+        inscricoes = inscricoes.filter(curso__titulo__icontains=busca)
+
     pagina, paginas = _paginar(inscricoes, request, 9)
 
     return render(
         request,
         'cursos/meus_cursos.html',
-        {'inscricoes': pagina, 'pagina': pagina, 'paginas': paginas, 'busca': ''}
+        {'inscricoes': pagina, 'pagina': pagina, 'paginas': paginas, 'busca': busca}
     )
 
 
