@@ -4,7 +4,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.views.decorators.http import require_POST
 from django.contrib import messages
-from django.db.models import Prefetch
+from django.db.models import Count, Q
 from .forms import CursoForm, ModuloForm, AulaForm
 from accounts.decorators import admin_required
 from .models import Curso, Modulo, Aula, Inscricao, AulaConcluida
@@ -39,30 +39,34 @@ def _video_embed_url(url):
     return None
 
 
+def _paginar(queryset, request, por_pagina=10):
+    paginator = Paginator(queryset, por_pagina)
+    pagina = paginator.get_page(request.GET.get('pagina'))
+    paginas = paginator.get_elided_page_range(
+        number=pagina.number,
+        on_each_side=2,
+        on_ends=1
+    )
+    return pagina, paginas
+
+
 def home(request):
     return render(request, 'cursos/home.html')
 
 
 def catalogo(request):
-
     busca = request.GET.get('busca', '').strip()
-
     cursos = Curso.objects.filter(publicado=True)
 
     if busca:
         cursos = cursos.filter(titulo__icontains=busca)
 
-    paginator = Paginator(cursos, 6)
-    pagina = paginator.get_page(request.GET.get('pagina'))
+    pagina, paginas = _paginar(cursos.order_by('titulo', 'id'), request, 9)
 
     return render(
         request,
         'cursos/catalogo.html',
-        {
-            'cursos': pagina,
-            'pagina': pagina,
-            'busca': busca
-        }
+        {'cursos': pagina, 'pagina': pagina, 'paginas': paginas, 'busca': busca}
     )
 
 
@@ -130,12 +134,13 @@ def inscrever(request, curso_id):
 def meus_cursos(request):
     inscricoes = Inscricao.objects.filter(
         usuario=request.user
-    ).select_related('curso').order_by('-data_inscricao')
+    ).select_related('curso').order_by('-data_inscricao', '-id')
+    pagina, paginas = _paginar(inscricoes, request, 9)
 
     return render(
         request,
         'cursos/meus_cursos.html',
-        {'inscricoes': inscricoes}
+        {'inscricoes': pagina, 'pagina': pagina, 'paginas': paginas, 'busca': ''}
     )
 
 
@@ -155,28 +160,21 @@ def area_aprendizagem(request, curso_id):
 
         return redirect('detalhes', curso_id=curso.id)
 
-    modulos = Modulo.objects.filter(
-        curso=curso
-    ).order_by('ordem', 'id').prefetch_related(
-        Prefetch(
-            'aula_set',
-            queryset=Aula.objects.order_by('ordem', 'id')
-        )
-    )
+    busca = request.GET.get('busca', '').strip()
+    modulos = Modulo.objects.filter(curso=curso).annotate(
+        total_aulas=Count('aula')
+    ).order_by('ordem', 'id')
 
-    aulas_concluidas = set(AulaConcluida.objects.filter(
-        usuario=request.user,
-        aula__modulo__curso=curso
-    ).values_list('aula_id', flat=True))
+    if busca:
+        modulos = modulos.filter(titulo__icontains=busca)
+
+    pagina, paginas = _paginar(modulos, request, 10)
 
     return render(
         request,
         'cursos/area_aprendizagem.html',
-        {
-            'curso': curso,
-            'modulos': modulos,
-            'aulas_concluidas': aulas_concluidas
-        }
+        {'curso': curso, 'modulos': pagina, 'pagina': pagina,
+         'paginas': paginas, 'busca': busca}
     )
 
 
@@ -198,47 +196,32 @@ def detalhe_modulo(request, modulo_id):
 
         return redirect('detalhes', curso_id=curso.id)
 
-    aulas = Aula.objects.filter(
-        modulo=modulo
-    ).order_by('ordem', 'id')
+    busca = request.GET.get('busca', '').strip()
+    aulas = Aula.objects.filter(modulo=modulo).order_by('ordem', 'id')
+    if busca:
+        aulas = aulas.filter(titulo__icontains=busca)
+    pagina, paginas = _paginar(aulas, request, 10)
 
-    modulos = list(
-        Modulo.objects.filter(
-            curso=curso
-        ).order_by('ordem', 'id')
-    )
-
-    indice = next(
-        i for i, item in enumerate(modulos)
-        if item.id == modulo.id
-    )
-
-    modulo_anterior = (
-        modulos[indice - 1] if indice > 0 else None
-    )
-
-    proximo_modulo = (
-        modulos[indice + 1]
-        if indice < len(modulos) - 1
-        else None
-    )
+    modulos = Modulo.objects.filter(curso=curso)
+    modulo_anterior = modulos.filter(
+        Q(ordem__lt=modulo.ordem) | Q(ordem=modulo.ordem, id__lt=modulo.id)
+    ).order_by('-ordem', '-id').first()
+    proximo_modulo = modulos.filter(
+        Q(ordem__gt=modulo.ordem) | Q(ordem=modulo.ordem, id__gt=modulo.id)
+    ).order_by('ordem', 'id').first()
 
     aulas_concluidas = set(AulaConcluida.objects.filter(
         usuario=request.user,
-        aula__modulo=modulo
+        aula_id__in=pagina.object_list.values_list('id', flat=True)
     ).values_list('aula_id', flat=True))
 
     return render(
         request,
         'cursos/modulo.html',
-        {
-            'curso': curso,
-            'modulo': modulo,
-            'aulas': aulas,
-            'modulo_anterior': modulo_anterior,
-            'proximo_modulo': proximo_modulo,
-            'aulas_concluidas': aulas_concluidas
-        }
+        {'curso': curso, 'modulo': modulo, 'aulas': pagina,
+         'pagina': pagina, 'paginas': paginas, 'busca': busca,
+         'modulo_anterior': modulo_anterior, 'proximo_modulo': proximo_modulo,
+         'aulas_concluidas': aulas_concluidas}
     )
 
 
@@ -260,36 +243,30 @@ def detalhe_aula(request, aula_id):
 
         return redirect('detalhes', curso_id=curso.id)
 
-    # Busca todas as aulas do curso na ordem dos módulos e das aulas.
-    aulas_curso = list(
-        Aula.objects.filter(
-            modulo__curso=curso
-        ).select_related(
-            'modulo'
-        ).order_by(
-            'modulo__ordem',
-            'modulo__id',
-            'ordem',
-            'id'
-        )
+    aulas_curso = Aula.objects.filter(modulo__curso=curso)
+    ordem_modulo = aula.modulo.ordem
+    ordem_aula = aula.ordem
+    modulo_id = aula.modulo_id
+
+    anterior = (
+        Q(modulo__ordem__lt=ordem_modulo) |
+        Q(modulo__ordem=ordem_modulo, modulo_id__lt=modulo_id) |
+        Q(modulo__ordem=ordem_modulo, modulo_id=modulo_id, ordem__lt=ordem_aula) |
+        Q(modulo__ordem=ordem_modulo, modulo_id=modulo_id, ordem=ordem_aula, id__lt=aula.id)
+    )
+    seguinte = (
+        Q(modulo__ordem__gt=ordem_modulo) |
+        Q(modulo__ordem=ordem_modulo, modulo_id__gt=modulo_id) |
+        Q(modulo__ordem=ordem_modulo, modulo_id=modulo_id, ordem__gt=ordem_aula) |
+        Q(modulo__ordem=ordem_modulo, modulo_id=modulo_id, ordem=ordem_aula, id__gt=aula.id)
     )
 
-    # Descobre a posição da aula atual.
-    indice = next(
-        i for i, item in enumerate(aulas_curso)
-        if item.id == aula.id
-    )
-
-    # Identifica a aula anterior e a próxima.
-    aula_anterior = (
-        aulas_curso[indice - 1] if indice > 0 else None
-    )
-
-    proxima_aula = (
-        aulas_curso[indice + 1]
-        if indice < len(aulas_curso) - 1
-        else None
-    )
+    aula_anterior = aulas_curso.filter(anterior).select_related('modulo').order_by(
+        '-modulo__ordem', '-modulo_id', '-ordem', '-id'
+    ).first()
+    proxima_aula = aulas_curso.filter(seguinte).select_related('modulo').order_by(
+        'modulo__ordem', 'modulo_id', 'ordem', 'id'
+    ).first()
 
     aula_concluida = AulaConcluida.objects.filter(
         usuario=request.user, aula=aula
@@ -335,14 +312,13 @@ def alternar_aula_concluida(request, aula_id):
 
 @admin_required
 def gerenciar_cursos(request):
-
+    busca = request.GET.get('busca', '').strip()
     cursos = Curso.objects.all()
-
-    return render(
-        request,
-        'cursos/gerenciar_cursos.html',
-        {'cursos': cursos}
-    )
+    if busca:
+        cursos = cursos.filter(titulo__icontains=busca)
+    pagina, paginas = _paginar(cursos.order_by('titulo', 'id'), request, 10)
+    return render(request, 'cursos/gerenciar_cursos.html',
+                  {'cursos': pagina, 'pagina': pagina, 'paginas': paginas, 'busca': busca})
 
 @admin_required
 def criar_curso(request):
@@ -409,14 +385,17 @@ def excluir_curso(request, curso_id):
 
 @admin_required
 def gerenciar_modulos(request):
-
-    modulos = Modulo.objects.all()
-
-    return render(
-        request,
-        'cursos/gerenciar_modulos.html',
-        {'modulos': modulos}
+    busca = request.GET.get('busca', '').strip()
+    modulos = Modulo.objects.select_related('curso')
+    if busca:
+        modulos = modulos.filter(
+            Q(titulo__icontains=busca) | Q(curso__titulo__icontains=busca)
+        )
+    pagina, paginas = _paginar(
+        modulos.order_by('curso__titulo', 'ordem', 'id'), request, 10
     )
+    return render(request, 'cursos/gerenciar_modulos.html',
+                  {'modulos': pagina, 'pagina': pagina, 'paginas': paginas, 'busca': busca})
 
 @admin_required
 def criar_modulo(request):
@@ -493,14 +472,20 @@ def excluir_modulo(request, modulo_id):
 
 @admin_required
 def gerenciar_aulas(request):
-
-    aulas = Aula.objects.all()
-
-    return render(
-        request,
-        'cursos/gerenciar_aulas.html',
-        {'aulas': aulas}
+    busca = request.GET.get('busca', '').strip()
+    aulas = Aula.objects.select_related('modulo__curso')
+    if busca:
+        aulas = aulas.filter(
+            Q(titulo__icontains=busca) |
+            Q(modulo__titulo__icontains=busca) |
+            Q(modulo__curso__titulo__icontains=busca)
+        )
+    pagina, paginas = _paginar(
+        aulas.order_by('modulo__curso__titulo', 'modulo__ordem', 'ordem', 'id'),
+        request, 10
     )
+    return render(request, 'cursos/gerenciar_aulas.html',
+                  {'aulas': pagina, 'pagina': pagina, 'paginas': paginas, 'busca': busca})
 
 @admin_required
 def criar_aula(request):
