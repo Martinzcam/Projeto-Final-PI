@@ -1,0 +1,13 @@
+{% if pagina and pagina.paginator.count %}
+<nav class="pagination" aria-label="Navegação de páginas">
+    <span class="pagination-info">Mostrando {{ pagina.start_index }}–{{ pagina.end_index }} de {{ pagina.paginator.count }} registro(s). Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}.</span>
+    <div class="pagination-links">
+        {% if pagina.has_previous %}<a class="pagination-link" href="?busca={{ busca|urlencode }}&pagina={{ pagina.previous_page_number }}">Anterior</a>{% endif %}
+        {% for numero in paginas %}
+            {% if numero == '…' %}<span class="pagination-ellipsis">…</span>
+            {% else %}<a class="pagination-link {% if numero == pagina.number %}active{% endif %}" href="?busca={{ busca|urlencode }}&pagina={{ numero }}" {% if numero == pagina.number %}aria-current="page"{% endif %}>{{ numero }}</a>{% endif %}
+        {% endfor %}
+        {% if pagina.has_next %}<a class="pagination-link" href="?busca={{ busca|urlencode }}&pagina={{ pagina.next_page_number }}">Próxima</a>{% endif %}
+    </div>
+</nav>
+{% endif %}
