@@ -98,6 +98,30 @@ class PaginacaoListasTests(TestCase):
         pagina = response.context['pagina']
         self.assertEqual(pagina.number, pagina.paginator.num_pages)
 
+    def test_catalogo_sem_resultados_exibe_lista_vazia(self):
+        response = self.client.get(reverse('catalogo'), {'busca': 'nao existe'})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['pagina'].paginator.count, 0)
+        self.assertContains(response, 'Nenhum curso encontrado')
+
+    def test_tela_administrativa_de_cursos_pagina_e_pesquisa(self):
+        for numero in range(12):
+            Curso.objects.create(
+                titulo=f'Curso admin {numero:02d}',
+                descricao='Descrição',
+                publicado=False
+            )
+
+        self.client.force_login(self.admin)
+        response = self.client.get(
+            reverse('gerenciar_cursos'),
+            {'busca': 'Curso admin', 'pagina': 2}
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['pagina'].number, 2)
+        self.assertEqual(len(response.context['cursos']), 2)
+
     def test_tela_administrativa_de_modulos_pagina_e_pesquisa(self):
         for numero in range(12):
             Modulo.objects.create(
