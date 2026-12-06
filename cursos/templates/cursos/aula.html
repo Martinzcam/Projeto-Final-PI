@@ -67,6 +67,24 @@
 {% endif %}
 
 
+
+<div class="content-panel">
+    <h3>Progresso da aula</h3>
+    {% if aula_concluida %}
+        <p><strong>✓ Você já concluiu esta aula.</strong></p>
+        <form method="post" action="{% url 'alternar_aula_concluida' aula.id %}">
+            {% csrf_token %}
+            <button type="submit" class="button button-secondary">Desmarcar como concluída</button>
+        </form>
+    {% else %}
+        <p>Quando terminar o conteúdo, marque esta aula como concluída.</p>
+        <form method="post" action="{% url 'alternar_aula_concluida' aula.id %}">
+            {% csrf_token %}
+            <button type="submit" class="button button-primary">Marcar como concluída</button>
+        </form>
+    {% endif %}
+</div>
+
 <h3>Navegação entre aulas</h3>
 
 <div class="lesson-navigation">

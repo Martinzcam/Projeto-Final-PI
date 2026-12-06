@@ -14,8 +14,12 @@
 
 </div>
 
-
 <h3>Conteúdo do curso</h3>
+
+<form method="get" class="form-pesquisa">
+    <input type="text" name="busca" value="{{ busca }}" placeholder="Pesquisar módulos...">
+    <button type="submit" class="button button-primary">Pesquisar</button>
+</form>
 
 <div class="module-list">
 
@@ -39,39 +43,9 @@
 
             </div>
 
-            <p>
-                {{ modulo.descricao }}
-            </p>
+            <p>{{ modulo.descricao }}</p>
 
-            <div class="lesson-list">
-
-                {% for aula in modulo.aula_set.all %}
-
-                    <div class="lesson-item">
-
-                        <a href="{% url 'detalhe_aula' aula.id %}"
-                           class="lesson-link">
-
-                            <span>
-                                Aula {{ aula.ordem }} -
-                                {{ aula.titulo }}
-                            </span>
-
-                            <span>→</span>
-
-                        </a>
-
-                    </div>
-
-                {% empty %}
-
-                    <p>
-                        Este módulo ainda não possui aulas.
-                    </p>
-
-                {% endfor %}
-
-            </div>
+            <p class="course-meta">{{ modulo.total_aulas }} aula(s) neste módulo</p>
 
         </div>
 
@@ -91,6 +65,7 @@
 
 </div>
 
+{% include 'cursos/paginacao.html' %}
 
 <div class="page-actions">
 

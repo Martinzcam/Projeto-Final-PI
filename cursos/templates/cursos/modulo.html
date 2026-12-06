@@ -29,6 +29,11 @@
 
     <h3>Aulas deste módulo</h3>
 
+    <form method="get" class="form-pesquisa">
+        <input type="text" name="busca" value="{{ busca }}" placeholder="Pesquisar aulas...">
+        <button type="submit" class="button button-primary">Pesquisar</button>
+    </form>
+
     <div class="lesson-list">
 
         {% for aula in aulas %}
@@ -43,7 +48,7 @@
                         {{ aula.titulo }}
                     </span>
 
-                    <span>→</span>
+                    {% if aula.id in aulas_concluidas %}<span>✓ Concluída</span>{% else %}<span>→</span>{% endif %}
 
                 </a>
 
@@ -62,6 +67,8 @@
         {% endfor %}
 
     </div>
+
+    {% include 'cursos/paginacao.html' %}
 
 </div>
 
