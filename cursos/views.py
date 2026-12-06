@@ -392,7 +392,7 @@ def gerenciar_modulos(request):
             Q(titulo__icontains=busca) | Q(curso__titulo__icontains=busca)
         )
     pagina, paginas = _paginar(
-        modulos.order_by('curso__titulo', 'ordem', 'id'), request, 10
+        modulos.order_by('curso__titulo', 'curso_id', 'ordem', 'id'), request, 10
     )
     return render(request, 'cursos/gerenciar_modulos.html',
                   {'modulos': pagina, 'pagina': pagina, 'paginas': paginas, 'busca': busca})
@@ -481,7 +481,7 @@ def gerenciar_aulas(request):
             Q(modulo__curso__titulo__icontains=busca)
         )
     pagina, paginas = _paginar(
-        aulas.order_by('modulo__curso__titulo', 'modulo__ordem', 'ordem', 'id'),
+        aulas.order_by('modulo__curso__titulo', 'modulo__curso_id', 'modulo__ordem', 'modulo_id', 'ordem', 'id'),
         request, 10
     )
     return render(request, 'cursos/gerenciar_aulas.html',
