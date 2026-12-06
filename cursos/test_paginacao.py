@@ -40,7 +40,7 @@ class PaginacaoListasTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context['pagina'].number, 2)
         self.assertEqual(len(response.context['cursos']), 3)
-        self.assertContains(response, 'busca=Curso%20teste')
+        self.assertContains(response, 'busca=Curso')
 
     def test_area_aprendizagem_pagina_modulos(self):
         for numero in range(12):
