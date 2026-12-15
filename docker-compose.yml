@@ -1,36 +1,29 @@
-version: "3"
-
 services:
   django:
     build:
       context: .
       dockerfile: ./compose/django/Dockerfile
-
-    image: django_legalis
-    depends_on:
-      - nginx
+    image: knoow-django
     env_file:
       - .env
     volumes:
       - static_data:/app/staticfiles
       - banco_data:/app/banco
       - media_data:/app/media
-    #    ports:
-    #      - '5000:5000'
-    command: ./start
     restart: unless-stopped
 
   nginx:
     build:
       context: .
       dockerfile: ./compose/nginx/Dockerfile
+    depends_on:
+      - django
     volumes:
-      - static_data:/app/staticfiles
-      - media_data:/app/media
+      - static_data:/app/staticfiles:ro
+      - media_data:/app/media:ro
     ports:
-      - 84:80
+      - "84:80"
     restart: unless-stopped
-
 
 volumes:
   static_data:
